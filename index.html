@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Year of Moments | A New Year Note</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --midnight-blue: #0f172a;
+            --soft-beige: #f8f4e9;
+            --warm-cream: #fefaf0;
+            --muted-lavender: #e6e6fa;
+            --charcoal-gray: #2d3748;
+            --soft-gray: #4a5568;
+            --transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            font-weight: 300;
+            line-height: 1.6;
+            color: var(--charcoal-gray);
+            background-color: var(--midnight-blue);
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            line-height: 1.3;
+            color: var(--midnight-blue);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* Fireworks Canvas */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        /* Opening Screen */
+        .opening-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, #1e293b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            opacity: 1;
+            transition: opacity 1.5s ease-in-out;
+        }
+        
+        .opening-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .opening-text {
+            text-align: center;
+            color: white;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textAppear 2s ease forwards 1s;
+        }
+        
+        .opening-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            font-weight: 300;
+            margin-bottom: 1rem;
+            color: var(--warm-cream);
+            text-shadow: 0 0 20px rgba(230, 230, 250, 0.3);
+        }
+        
+        .opening-subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            color: var(--muted-lavender);
+            font-style: italic;
+            margin-top: 1rem;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, #1e293b 100%);
+            color: var(--warm-cream);
+            padding: 2rem;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1.5s ease, transform 1.5s ease;
+        }
+        
+        .hero.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards 0.3s;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 300;
+            color: var(--warm-cream);
+            line-height: 1.2;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.4rem;
+            font-weight: 300;
+            margin-bottom: 3rem;
+            color: var(--muted-lavender);
+            font-style: italic;
+        }
+        
+        .hero-quote {
+            font-size: 1.8rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+            margin: 3rem 0;
+            line-height: 1.5;
+            padding: 0 1rem;
+        }
+        
+        .hero-quote-author {
+            font-size: 1rem;
+            margin-top: 1rem;
+            opacity: 0.8;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.6);
+            z-index: 2;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards 1.5s;
+        }
+        
+        .scroll-indicator i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            animation: bounce 2s infinite;
+        }
+        
+        /* Star Background */
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle 5s infinite ease-in-out;
+        }
+        
+        /* Sections */
+        .section {
+            padding: 6rem 0;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+            background-color: var(--warm-cream);
+        }
+        
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            padding-bottom: 1rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 1px;
+            background-color: var(--muted-lavender);
+        }
+        
+        .section-content {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+        
+        .section-content p {
+            margin-bottom: 1.5rem;
+        }
+        
+        /* How It Started */
+        .how-it-started {
+            background-color: var(--soft-beige);
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            max-width: 900px;
+            margin: 4rem auto;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--muted-lavender), transparent);
+            transform: translateX(-50%);
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 4rem;
+            position: relative;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: var(--transition);
+        }
+        
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .timeline-item:nth-child(odd) {
+            justify-content: flex-end;
+        }
+        
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+        }
+        
+        .timeline-content {
+            width: 45%;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            position: relative;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            transition: var(--transition);
+        }
+        
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+        }
+        
+        .timeline-item:nth-child(odd) .timeline-content::after {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background-color: var(--muted-lavender);
+            border-radius: 50%;
+        }
+        
+        .timeline-item:nth-child(even) .timeline-content::after {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background-color: var(--muted-lavender);
+            border-radius: 50%;
+        }
+        
+        .timeline-month {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--midnight-blue);
+            display: flex;
+            align-items: center;
+        }
+        
+        .timeline-icon {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .timeline-text {
+            color: var(--soft-gray);
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        /* What I Learned */
+        .learned-section {
+            background-color: var(--soft-beige);
+        }
+        
+        .learned-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .learned-item {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border-left: 4px solid var(--muted-lavender);
+        }
+        
+        .learned-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+        }
+        
+        .learned-item i {
+            font-size: 1.5rem;
+            color: var(--muted-lavender);
+            margin-bottom: 1rem;
+        }
+        
+        .learned-item p {
+            font-size: 1.2rem;
+            line-height: 1.7;
+        }
+        
+        /* Gratitude */
+        .gratitude-text {
+            font-size: 1.5rem;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            font-style: italic;
+            line-height: 1.8;
+            color: var(--charcoal-gray);
+        }
+        
+        .gratitude-highlight {
+            color: var(--midnight-blue);
+            font-weight: 400;
+        }
+        
+        /* New Year Wish */
+        .new-year-wish {
+            background-color: var(--midnight-blue);
+            color: var(--warm-cream);
+            text-align: center;
+        }
+        
+        .new-year-wish .section-title {
+            color: var(--warm-cream);
+        }
+        
+        .new-year-wish .section-title::after {
+            background-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        .wish-text {
+            font-size: 1.8rem;
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 3rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .flower {
+            font-size: 3rem;
+            margin-top: 2rem;
+            opacity: 0.8;
+            animation: gentleFloat 4s infinite ease-in-out;
+        }
+        
+        /* Footer */
+        .footer {
+            padding: 3rem 0;
+            text-align: center;
+            background-color: var(--charcoal-gray);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .footer-note {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+        
+        .signature {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            color: var(--warm-cream);
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Animations */
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.2;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes gentleFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        
+        @keyframes textAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .opening-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-quote {
+                font-size: 1.5rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .timeline::before {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                justify-content: flex-start !important;
+                padding-left: 60px;
+            }
+            
+            .timeline-content {
+                width: 100%;
+            }
+            
+            .timeline-item:nth-child(odd) .timeline-content::after,
+            .timeline-item:nth-child(even) .timeline-content::after {
+                left: -43px;
+                right: auto;
+            }
+            
+            .wish-text {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .opening-title {
+                font-size: 2rem;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .section {
+                padding: 4rem 0;
+            }
+            
+            .learned-items {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fireworks Canvas -->
+    <canvas id="fireworks-canvas"></canvas>
+    
+    <!-- Opening Screen -->
+    <div class="opening-screen" id="opening-screen">
+        <div class="opening-text">
+            <h1 class="opening-title">A Year of Moments</h1>
+            <div class="opening-subtitle">A New Year's Reflection</div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="stars" id="stars"></div>
+        <div class="hero-content">
+            <h1>A Year of Moments</h1>
+            <div class="hero-subtitle">A New Year Note — A collection of moments, gratitude, and quiet appreciation</div>
+            <div class="hero-quote">
+                "Some connections don't need labels to be meaningful.<br>
+                They are simply a quiet, beautiful part of the story."
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+            <span>Scroll to continue</span>
+        </div>
+    </section>
+
+    <!-- How It Started -->
+    <section class="section how-it-started" id="how-it-started">
+        <div class="container">
+            <h2 class="section-title">How It Started</h2>
+            <div class="section-content">
+                <p>It began casually — just two people talking. No expectations. No pressure. Just curiosity, kindness, and the simple comfort of a conversation.</p>
+                <p>It was light, it was easy, and for a while, that was everything. There was no destination in mind, only the warmth of sharing thoughts and moments.</p>
+                <p>At that time, nothing was planned. And somehow, that was exactly what made it special.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="section" id="timeline">
+        <div class="container">
+            <h2 class="section-title">The Months — A Timeline of Moments</h2>
+            <div class="timeline">
+                <!-- Month 1 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-moon timeline-icon"></i> Month 1 — Simple Beginnings</div>
+                        <div class="timeline-text">When everything was new and easy. Just talks, curiosity, and no destination in mind.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 2 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-seedling timeline-icon"></i> Month 2 — Becoming Routine</div>
+                        <div class="timeline-text">Good mornings felt natural. "How was your day?" started to mean something. Comfort began.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 3 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-blossom timeline-icon"></i> Month 3 — Trust Settling In</div>
+                        <div class="timeline-text">Conversations went deeper, softly. Honesty found its space without force. A quiet understanding grew.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 4 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-laugh timeline-icon"></i> Month 4 — Effortless Laughter</div>
+                        <div class="timeline-text">Jokes landed without explanation. Humor became a shared language. It felt light, and real.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 5 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-hands-helping timeline-icon"></i> Month 5 — Support in Presence</div>
+                        <div class="timeline-text">It wasn't about fixing things, but about being there. Listening. Understanding moods. A safe space formed.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 6 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-sun timeline-icon"></i> Month 6 — Familiar Comfort</div>
+                        <div class="timeline-text">The connection felt known. Like talking to someone who already understands your rhythm, pauses, and energy.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 7 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-leaf timeline-icon"></i> Month 7 — Growth & Perspective</div>
+                        <div class="timeline-text">A time of gentle change. Learning patience, boundaries, and seeing things anew. The bond refined itself.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 8 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-eye timeline-icon"></i> Month 8 — The Clarity of Appreciation</div>
+                        <div class="timeline-text">Noticing the gift of consistency. The shared time, energy, and attention became visibly precious.</div>
+                    </div>
+                </div>
+                
+                <!-- Month 9 -->
+                <div class="timeline-item">
+                    <div class="timeline-content">
+                        <div class="timeline-month"><i class="fas fa-snowflake timeline-icon"></i> Month 9 — Understanding Beyond Words</div>
+                        <div class="timeline-text">Silences were okay. Short messages were enough. The connection had its own quiet language.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What I Learned -->
+    <section class="section learned-section" id="learned">
+        <div class="container">
+            <h2 class="section-title">What This Taught Me</h2>
+            <div class="section-content">
+                <p>This journey wasn't just about connection—it was also about growth. It was a gentle reminder of how some people come into our lives not to stay forever, but to teach us something important about ourselves.</p>
+            </div>
+            
+            <div class="learned-items">
+                <div class="learned-item">
+                    <i class="fas fa-hourglass-half"></i>
+                    <p>Some people teach you the value of patience and the beauty of letting things unfold naturally.</p>
+                </div>
+                
+                <div class="learned-item">
+                    <i class="fas fa-heart"></i>
+                    <p>Some connections show you that consistency itself is a form of care, one that speaks louder than grand gestures.</p>
+                </div>
+                
+                <div class="learned-item">
+                    <i class="fas fa-road"></i>
+                    <p>Not everything meaningful needs a defined destination. The journey itself can be the gift.</p>
+                </div>
+                
+                <div class="learned-item">
+                    <i class="fas fa-comments"></i>
+                    <p>The most genuine bonds often grow without a plan, in the spaces between words, in comfortable silences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gratitude -->
+    <section class="section" id="gratitude">
+        <div class="container">
+            <h2 class="section-title">Gratitude</h2>
+            <div class="gratitude-text">
+                <p><span class="gratitude-highlight">Thank you.</span></p>
+                <p>For the time, the conversations, the laughter, and the quiet presence.</p>
+                <p>For the shared comfort, the mutual respect, and the emotional safety that made this connection what it was.</p>
+                <p>Some moments stay with us softly, without asking for more. And that, in itself, is a gift.</p>
+                <p>Thank you for being part of this chapter.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Year Wish -->
+    <section class="section new-year-wish" id="wish">
+        <div class="container">
+            <h2 class="section-title">A New Year's Wish</h2>
+            <div class="wish-text">
+                <p>As this year turns into a new one, I simply wish for you:</p>
+                <p>A year filled with peace, gentle growth, warmth, and moments that make your soul smile.</p>
+                <p>Walk into it with hope, carry with you the lessons of the past, and embrace whatever comes next with an open heart.</p>
+            </div>
+            <div class="flower">🌸</div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-note">
+                    Some connections are not meant to be defined — only appreciated.
+                </div>
+                <div class="signature">
+                    Made with care by Hamza, for my one and only Bish.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Fireworks Effect
+        class Fireworks {
+            constructor() {
+                this.canvas = document.getElementById('fireworks-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.fireworks = [];
+                this.hue = 120;
+                this.limiterTotal = 5;
+                this.limiterTick = 0;
+                this.tick = 0;
+                this.timerTotal = 80;
+                this.timerTick = 0;
+                this.mx = 0;
+                this.my = 0;
+                
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                
+                // Mouse move for interactive fireworks
+                window.addEventListener('mousemove', (e) => {
+                    this.mx = e.clientX;
+                    this.my = e.clientY;
+                });
+                
+                // Initial burst of fireworks
+                this.createInitialFireworks();
+            }
+            
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+            
+            createInitialFireworks() {
+                // Create initial burst of fireworks
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        this.createFirework(
+                            Math.random() * this.canvas.width,
+                            this.canvas.height,
+                            Math.random() * this.canvas.width,
+                            Math.random() * this.canvas.height * 0.5
+                        );
+                    }, i * 100);
+                }
+            }
+            
+            createFirework(sx, sy, tx, ty) {
+                const firework = {
+                    x: sx,
+                    y: sy,
+                    sx: sx,
+                    sy: sy,
+                    tx: tx,
+                    ty: ty,
+                    distance: this.distanceBetween(sx, sy, tx, ty),
+                    distanceTraveled: 0,
+                    coordinates: [],
+                    coordinateCount: 3,
+                    angle: Math.atan2(ty - sy, tx - sx),
+                    speed: 2,
+                    acceleration: 1.05,
+                    brightness: Math.floor(Math.random() * 70) + 50,
+                    hue: Math.floor(Math.random() * 360),
+                    targetRadius: 1
+                };
+                
+                while (firework.coordinateCount--) {
+                    firework.coordinates.push([firework.x, firework.y]);
+                }
+                
+                this.fireworks.push(firework);
+            }
+            
+            distanceBetween(x1, y1, x2, y2) {
+                return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            }
+            
+            createParticles(x, y, hue) {
+                const particleCount = 100;
+                for (let i = 0; i < particleCount; i++) {
+                    this.particles.push(this.createParticle(x, y, hue));
+                }
+            }
+            
+            createParticle(x, y, hue) {
+                return {
+                    x: x,
+                    y: y,
+                    coordinates: [],
+                    coordinateCount: 10,
+                    angle: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 5 + 1,
+                    friction: 0.95,
+                    gravity: 0.2,
+                    hue: hue,
+                    brightness: Math.floor(Math.random() * 80) + 50,
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.005
+                };
+            }
+            
+            update() {
+                this.ctx.globalCompositeOperation = 'destination-out';
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.globalCompositeOperation = 'lighter';
+                
+                // Update fireworks
+                let i = this.fireworks.length;
+                while (i--) {
+                    const firework = this.fireworks[i];
+                    
+                    firework.coordinates.pop();
+                    firework.coordinates.unshift([firework.x, firework.y]);
+                    
+                    if (firework.targetRadius < 8) {
+                        firework.targetRadius += 0.3;
+                    } else {
+                        firework.targetRadius = 1;
+                    }
+                    
+                    firework.speed *= firework.acceleration;
+                    
+                    const vx = Math.cos(firework.angle) * firework.speed;
+                    const vy = Math.sin(firework.angle) * firework.speed;
+                    
+                    firework.distanceTraveled = this.distanceBetween(
+                        firework.sx, firework.sy, 
+                        firework.x + vx, firework.y + vy
+                    );
+                    
+                    if (firework.distanceTraveled >= firework.distance) {
+                        this.createParticles(firework.tx, firework.ty, firework.hue);
+                        this.fireworks.splice(i, 1);
+                    } else {
+                        firework.x += vx;
+                        firework.y += vy;
+                    }
+                }
+                
+                // Update particles
+                let j = this.particles.length;
+                while (j--) {
+                    const p = this.particles[j];
+                    
+                    p.coordinates.pop();
+                    p.coordinates.unshift([p.x, p.y]);
+                    
+                    p.speed *= p.friction;
+                    p.x += Math.cos(p.angle) * p.speed;
+                    p.y += Math.sin(p.angle) * p.speed + p.gravity;
+                    
+                    p.alpha -= p.decay;
+                    
+                    if (p.alpha <= p.decay) {
+                        this.particles.splice(j, 1);
+                    }
+                }
+                
+                // Draw fireworks
+                i = this.fireworks.length;
+                while (i--) {
+                    const firework = this.fireworks[i];
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(
+                        firework.coordinates[firework.coordinates.length - 1][0],
+                        firework.coordinates[firework.coordinates.length - 1][1]
+                    );
+                    this.ctx.lineTo(firework.x, firework.y);
+                    this.ctx.strokeStyle = `hsl(${firework.hue}, 100%, ${firework.brightness}%)`;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+                    
+                    this.ctx.beginPath();
+                    this.ctx.arc(firework.x, firework.y, firework.targetRadius, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                }
+                
+                // Draw particles
+                j = this.particles.length;
+                while (j--) {
+                    const p = this.particles[j];
+                    
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(
+                        p.coordinates[p.coordinates.length - 1][0],
+                        p.coordinates[p.coordinates.length - 1][1]
+                    );
+                    this.ctx.lineTo(p.x, p.y);
+                    
+                    this.ctx.strokeStyle = `hsla(${p.hue}, 100%, ${p.brightness}%, ${p.alpha})`;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+                }
+                
+                // Create random fireworks
+                if (this.tick >= this.limiterTotal) {
+                    if (this.timerTick >= this.timerTotal) {
+                        this.createFirework(
+                            Math.random() * this.canvas.width,
+                            this.canvas.height,
+                            Math.random() * this.canvas.width,
+                            Math.random() * this.canvas.height * 0.5
+                        );
+                        
+                        this.timerTick = 0;
+                    } else {
+                        this.timerTick++;
+                    }
+                    
+                    this.tick = 0;
+                } else {
+                    this.tick++;
+                }
+                
+                // Continue animation
+                requestAnimationFrame(() => this.update());
+            }
+            
+            stop() {
+                // Gradually fade out fireworks
+                const fadeInterval = setInterval(() => {
+                    if (this.particles.length === 0 && this.fireworks.length === 0) {
+                        clearInterval(fadeInterval);
+                        this.canvas.style.opacity = '0';
+                        setTimeout(() => {
+                            this.canvas.style.display = 'none';
+                        }, 1000);
+                    }
+                }, 100);
+            }
+        }
+        
+        // Create starry background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 150;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Random size
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Random position
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation delay
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Scroll animations
+        function checkVisibility() {
+            const sections = document.querySelectorAll('.section');
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            sections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (sectionTop < windowHeight * 0.85) {
+                    section.classList.add('visible');
+                }
+            });
+            
+            timelineItems.forEach(item => {
+                const itemTop = item.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (itemTop < windowHeight * 0.85) {
+                    item.classList.add('visible');
+                }
+            });
+        }
+        
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            // Start fireworks
+            const fireworks = new Fireworks();
+            fireworks.update();
+            
+            // After 5 seconds, transition to the main content
+            setTimeout(() => {
+                // Fade out opening screen
+                const openingScreen = document.getElementById('opening-screen');
+                openingScreen.classList.add('fade-out');
+                
+                // Show hero section
+                const hero = document.getElementById('hero');
+                setTimeout(() => {
+                    hero.classList.add('show');
+                }, 500);
+                
+                // Stop fireworks after a bit longer
+                setTimeout(() => {
+                    fireworks.stop();
+                }, 8000);
+                
+                // Initialize the rest of the page
+                createStars();
+                checkVisibility();
+                
+                // Check visibility on scroll
+                window.addEventListener('scroll', checkVisibility);
+                
+                // Smooth scroll for anchor links
+                document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                    anchor.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        
+                        const targetId = this.getAttribute('href');
+                        if (targetId === '#') return;
+                        
+                        const targetElement = document.querySelector(targetId);
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop,
+                                behavior: 'smooth'
+                            });
+                        }
+                    });
+                });
+            }, 5000); // Fireworks display time
+        });
+        
+        // Parallax effect for hero
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero');
+            const stars = document.getElementById('stars');
+            
+            if (hero && stars) {
+                stars.style.transform = `translateY(${scrolled * 0.5}px)`;
+            }
+        });
+    </script>
+</body>
+</html>
